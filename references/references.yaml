@@ -1,0 +1,23 @@
+task_id: T000117-structured-visuomotor-graph-learning
+generated_at: '2026-08-29T09:06:39Z'
+selection_policy: provided_source
+citation_threshold: 100
+papers:
+- id: paper_001
+  title: Mental graphs structure the storage and retrieval of visuomotor associations
+  authors: []
+  year: 2025
+  journal: Nature Human Behaviour
+  doi_or_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12418510/
+  citation_count: 5
+  is_high_impact: true
+  open_access: true
+  used_for:
+  - primary_protocol_source
+  - protocol
+  - stimuli
+  - timing
+  - mapping
+  parameter_bindings: {}
+  notes: User-provided primary source; open full text in PubMed Central. Figures 1
+    and 3 and Methods for Experiments 1/3 define the implemented task.

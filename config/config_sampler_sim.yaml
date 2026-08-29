@@ -1,0 +1,39 @@
+extends: config.yaml
+window: {size: [1280, 720], units: pix, screen: 0, bg_color: "#8A8A8A", fullscreen: false, monitor_width_cm: 35.5, monitor_distance_cm: 60}
+task:
+  task_name: structured_visuomotor_graph_learning
+  save_path: ./outputs/sim_sampler
+  total_blocks: 2
+  total_trials: 16
+  trial_per_block: 8
+  conditions: [red_square_dots, red_square_stripes, purple_square_dots, purple_square_stripes, red_circle_dots, red_circle_stripes, purple_circle_dots, purple_circle_stripes]
+  key_list: [space, a, s, d, f, h, j, k, l]
+  default_mapping_structure: unstructured
+  motor_pair_repetitions: 1
+  motor_warmup_trials: 1
+  practice_trial_count: 3
+  learning_block_count: 1
+  learning_trials_per_block: 8
+  seed_mode: same_across_sub
+  overall_seed: 117118
+  delta: 0.0
+timing: {motor_response_window_s: 5.0, motor_white_interval_s: 0.01, practice_response_window_s: 5.0, learning_response_window_s: 0.25, feedback_duration_s: 0.01}
+stimuli:
+  profile_marker: {type: text, font: SimHei, text: "采样模拟模式", color: white, height: 24, pos: [0, 0]}
+triggers:
+  map: {profile_loaded: 98}
+  driver: {type: mock}
+  policy: {strict: false}
+  timing: {post_delay_s: 0.001}
+sim:
+  output_dir: outputs/sim_sampler
+  seed: 117118
+  participant_id: sim117
+  session_id: sub-sim117_task-structured-visuomotor-graph-learning_seed117118_sampler
+  log_path: outputs/sim_sampler/sub-sim117_task-structured-visuomotor-graph-learning_seed117118_sampler_sim_events.jsonl
+  policy: warn
+  default_rt_s: 0.05
+  clamp_rt: false
+  responder:
+    type: responders.task_sampler:TaskSamplerResponder
+    kwargs: {error_rate: 0.20, timeout_rate: 0.10, mean_rt_s: 0.16, rt_sd_s: 0.02}

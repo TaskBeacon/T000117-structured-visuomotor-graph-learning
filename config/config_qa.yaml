@@ -1,0 +1,42 @@
+extends: config.yaml
+window: {size: [1280, 720], units: pix, screen: 0, bg_color: "#8A8A8A", fullscreen: false, monitor_width_cm: 35.5, monitor_distance_cm: 60}
+task:
+  task_name: structured_visuomotor_graph_learning
+  save_path: ./outputs/qa
+  total_blocks: 2
+  total_trials: 16
+  trial_per_block: 8
+  conditions: [red_square_dots, red_square_stripes, purple_square_dots, purple_square_stripes, red_circle_dots, red_circle_stripes, purple_circle_dots, purple_circle_stripes]
+  key_list: [space, a, s, d, f, h, j, k, l]
+  default_mapping_structure: structured
+  motor_pair_repetitions: 1
+  motor_warmup_trials: 1
+  practice_trial_count: 3
+  learning_block_count: 1
+  learning_trials_per_block: 8
+  seed_mode: same_across_sub
+  overall_seed: 117117
+  delta: 0.0
+timing: {motor_response_window_s: 5.0, motor_white_interval_s: 0.10, practice_response_window_s: 5.0, learning_response_window_s: 2.50, feedback_duration_s: 0.75}
+stimuli:
+  profile_marker: {type: text, font: SimHei, text: "验证模式", color: white, height: 24, pos: [0, 0]}
+triggers:
+  map: {profile_loaded: 98}
+  driver: {type: mock}
+  policy: {strict: false}
+  timing: {post_delay_s: 0.001}
+qa:
+  output_dir: outputs/qa
+  enable_scaling: true
+  timing_scale: 0.05
+  min_frames: 1
+  strict: false
+  max_wait_s: 15.0
+  acceptance_criteria:
+    required_columns: [trial_id, block_id, block_idx, phase, condition_id, mapping_structure, stimulus_id, correct_key, response_key, response_rt_s, response_correct, timed_out, graph_path_distance]
+    expected_trial_count: 77
+    allowed_keys: [space, a, s, d, f, h, j, k, l]
+    triggers_required: true
+responder:
+  type: responders.task_sampler:ScriptedResponder
+  kwargs: {}
