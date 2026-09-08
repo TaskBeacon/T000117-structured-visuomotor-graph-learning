@@ -101,6 +101,6 @@ stimuli:
 
 triggers:
   map: {experiment_start: 1, experiment_end: 2, motor_block_start: 10, motor_block_end: 11, practice_block_start: 12, practice_block_end: 13, learning_block_start: 14, learning_block_end: 15, motor_target_1: 21, motor_target_2: 22, motor_target_3: 23, motor_target_4: 24, motor_target_5: 25, motor_target_6: 26, motor_target_7: 27, motor_target_8: 28, motor_white_interval: 29, practice_cue: 30, learning_stimulus_1: 41, learning_stimulus_2: 42, learning_stimulus_3: 43, learning_stimulus_4: 44, learning_stimulus_5: 45, learning_stimulus_6: 46, learning_stimulus_7: 47, learning_stimulus_8: 48, response_a: 61, response_s: 62, response_d: 63, response_f: 64, response_h: 65, response_j: 66, response_k: 67, response_l: 68, response_timeout: 69, feedback_correct: 71, feedback_incorrect: 72, feedback_timeout: 73, instruction_onset: 80, motor_instruction_onset: 81, practice_instruction_onset: 82, mapping_preview_onset: 83, learning_instruction_onset: 84, block_break_onset: 85, good_bye_onset: 86}
-  driver: {type: serial_url, url: "loop://", baudrate: 115200, timeout: 1}
+  driver: {type: mock, print_codes: true}
   policy: {strict: false}
   timing: {post_delay_s: 0.001}
