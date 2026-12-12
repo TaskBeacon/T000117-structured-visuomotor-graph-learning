@@ -28,6 +28,7 @@ from src.utils import (
     enrich_learning_conditions,
     resolve_mapping,
     summarize_learning,
+    validate_protocol,
 )
 
 
@@ -138,6 +139,7 @@ def run(options) -> None:
     task_root = Path(__file__).resolve().parent
     cfg = _load_profile_config(task_root, Path(options.config_path))
 
+    validate_protocol(cfg["raw"], options.mode)
     output_dir: Path | None = None
     runtime_scope = nullcontext()
     runtime_ctx = None
@@ -159,6 +161,12 @@ def run(options) -> None:
                 "mapping_structure": str(settings.default_mapping_structure),
             }
         settings.add_subinfo(subject_data)
+        settings.run_mode = options.mode
+        # The first two blocks already use PsyFlow seeds. Preserve the learning
+        # order and make the saved block seeds describe the labels actually drawn.
+        settings.block_seed[2:] = [int(settings.overall_seed) + i for i in range(2, settings.total_blocks)]
+        mapping_structure = str(settings.mapping_structure).strip().lower()
+        mapping = resolve_mapping(settings, mapping_structure)
 
         if options.mode in ("qa", "sim") and output_dir is not None:
             output_dir.mkdir(parents=True, exist_ok=True)
@@ -178,8 +186,6 @@ def run(options) -> None:
         stim_bank = StimBank(win, cfg["stim_config"]).preload_all()
         settings.save_to_json()
 
-        mapping_structure = str(settings.mapping_structure).strip().lower()
-        mapping = resolve_mapping(settings, mapping_structure)
         continue_key = str(settings.continue_key).lower()
         all_data: list[dict] = []
 
@@ -297,7 +303,7 @@ def run(options) -> None:
                 settings=settings,
                 window=win,
                 keyboard=kb,
-                seed=int(settings.overall_seed) + block_idx,
+                seed=settings.block_seed[block_idx],
                 n_trials=int(settings.learning_trials_per_block),
             ).generate_conditions(
                 condition_labels=list(settings.conditions),

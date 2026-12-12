@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 import random
+import math
 from typing import Any, Iterable
 
 
@@ -187,7 +188,7 @@ def summarize_learning(rows: Iterable[dict[str, Any]]) -> dict[str, float | int]
     correct_rts = [
         float(row["response_rt_s"])
         for row in correct
-        if isinstance(row.get("response_rt_s"), (int, float))
+        if valid_latency(row.get("response_rt_s"), 2.5) is not None
     ]
     return {
         "trial_count": len(learning),
@@ -195,3 +196,43 @@ def summarize_learning(rows: Iterable[dict[str, Any]]) -> dict[str, float | int]
         "timeout_rate": (len(learning) - len(responded)) / len(learning) if learning else 0.0,
         "mean_correct_rt_ms": (sum(correct_rts) / len(correct_rts) * 1000.0) if correct_rts else 0.0,
     }
+
+
+def valid_latency(value, deadline):
+    if type(value) in (int, float) and math.isfinite(value) and 0 <= value <= deadline:
+        return float(value)
+    return None
+
+
+def validate_protocol(raw, mode):
+    """Reject short test profiles and drift from the fixed research design."""
+    task = raw["task"]
+    research = mode == "human"
+    if (mode not in {"human", "qa", "sim"}
+            or (research and ("qa" in raw or "sim" in raw or raw.get("responder")))
+            or (not research and mode not in raw)):
+        raise ValueError("Profile does not match run mode")
+    fields = ("total_trials", "total_blocks", "motor_pair_repetitions", "motor_warmup_trials",
+              "practice_trial_count", "learning_block_count", "learning_trials_per_block")
+    expected = (717, 7, 4, 5, 15, 5, 88) if research else (77, 3, 1, 1, 3, 1, 8)
+    if tuple(task[k] for k in fields) != expected:
+        raise ValueError("Check motor, practice and learning counts")
+    timing = raw["timing"]
+    if research and tuple(timing[k] for k in ("motor_response_window_s", "motor_white_interval_s",
+            "practice_response_window_s", "learning_response_window_s", "feedback_duration_s")) != (3600, .1, 3600, 2.5, .75):
+        raise ValueError("Unexpected research timing")
+    if tuple(task["response_keys"]) != KEY_ORDER or task["continue_key"] != "space":
+        raise ValueError("Unexpected key positions")
+    names = [f"{c}_{s}_{p}" for s in ("square", "circle") for c in ("red", "purple") for p in ("dots", "stripes")]
+    if (task["conditions"] != names or task["condition_weights"] != dict.fromkeys(names, 1)
+            or task["practice_mapping"] != dict(zip(("practice_cat","practice_frog","practice_panda"), "hjk"))):
+        raise ValueError("Conditions, weights or practice mapping changed")
+    for i, name in enumerate(names):
+        color, shape, pattern = name.split("_")
+        if (task["structured_mapping"][name] != "dfasklhj"[i]
+                or task["unstructured_mapping"][name] != "ahjdflks"[i]
+                or task["stimulus_features"][name] != dict(color=color, shape=shape, pattern=pattern)):
+            raise ValueError("Unexpected stimulus mapping")
+        for suffix in ("", "_preview"):
+            if raw["stimuli"][name + suffix]["image"] != f"assets/{name}.png":
+                raise ValueError("Incorrect stimulus asset")

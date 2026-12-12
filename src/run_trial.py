@@ -4,6 +4,7 @@ from dataclasses import asdict, is_dataclass
 from functools import partial
 from typing import Any
 
+from .utils import valid_latency
 from psyflow import StimUnit, next_trial_id, set_trial_context
 
 
@@ -60,7 +61,7 @@ def run_trial(
     response_keys = [str(key).lower() for key in settings.response_keys]
     block_id_value = str(block_id or phase)
     block_idx_value = int(block_idx or 0)
-    mapping_structure = str(spec.get("mapping_structure", getattr(settings, "mapping_structure", "n/a")))
+    mapping_structure = str(spec.get("mapping_structure") or settings.mapping_structure)
     make_unit = partial(StimUnit, win=win, kb=kb, runtime=trigger_runtime)
 
     task_factors = {
@@ -72,6 +73,11 @@ def run_trial(
     }
     trial_data: dict[str, Any] = {
         "trial_id": trial_id,
+        "run_mode": settings.run_mode,
+        "subject_id": settings.subject_id,
+        "synthetic_fixture": settings.run_mode != "human",
+        "schedule_seed": settings.block_seed[block_idx_value],
+        "is_warmup": spec.get("is_warmup"),
         "block_id": block_id_value,
         "block_idx": block_idx_value,
         "phase": phase,
@@ -132,7 +138,7 @@ def run_trial(
         trial_data.update(
             {
                 "response_key": response_key,
-                "response_rt_s": float(first_rt) if isinstance(first_rt, (int, float)) else None,
+                "response_rt_s": valid_latency(first_rt, settings.motor_response_window_s),
                 "response_correct": True,
                 "timed_out": False,
                 "attempt_count": attempt_count,
@@ -198,7 +204,7 @@ def run_trial(
     trial_data.update(
         {
             "response_key": response_key,
-            "response_rt_s": float(response_rt) if isinstance(response_rt, (int, float)) else None,
+            "response_rt_s": valid_latency(response_rt, response_window) if response_key else None,
             "response_correct": response_correct,
             "timed_out": timed_out,
             "first_response_correct": response_correct if response_key else None,

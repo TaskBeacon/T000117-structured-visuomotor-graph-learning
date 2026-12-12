@@ -3,9 +3,9 @@ window: {size: [1280, 720], units: pix, screen: 0, bg_color: "#8A8A8A", fullscre
 task:
   task_name: structured_visuomotor_graph_learning
   save_path: ./outputs/sim
-  total_blocks: 2
-  total_trials: 16
-  trial_per_block: 8
+  total_blocks: 3
+  total_trials: 77
+  trial_per_block: 26
   conditions: [red_square_dots, red_square_stripes, purple_square_dots, purple_square_stripes, red_circle_dots, red_circle_stripes, purple_circle_dots, purple_circle_stripes]
   key_list: [space, a, s, d, f, h, j, k, l]
   default_mapping_structure: structured

@@ -89,7 +89,7 @@ stimulus and correct key so transition analyses remain reproducible.
 |---|---|
 | Motor baseline | eight white squares with one green target |
 | Practice | one of three emoji |
-| Learning | one red/purple × square/circle × dots/stripes SVG |
+| Learning | one red/purple × square/circle × dots/stripes PNG |
 | Feedback | yellow `★ +1`, red `×`, or faster-response message |
 
 ### d. Timing
@@ -151,3 +151,17 @@ CSV rows preserve phase, stimulus, correct and observed key, correctness,
 response time, timeout, mapping group, visual features, preceding trial, feature
 change count, and graph path distance. Reference and protocol decisions are
 documented under `references/`.
+
+### Provenance and QC
+
+A human session has 262 baseline rows, 15 practice rows and 440 learning rows.
+Each QA or simulation session has 66 baseline rows, three practice rows and
+eight learning rows. Only the 65 consecutive targets following the short
+warmup define the 64 diagnostic transitions. The trial count per block in
+settings is a rounded framework average. The actual block sizes differ.
+Use `run_mode`, `synthetic_fixture`, `subject_id`, `schedule_seed` and
+`mapping_structure` when checking provenance. The mapping group is selected
+by the experimenter. Keep the registration form out of participant view.
+For baseline analyses exclude warmups and compare the first response and
+its latency. The final correct key can follow an earlier error. A summary
+of 0 ms when no correct latency was measured is an empty display value.
